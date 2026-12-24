@@ -1,0 +1,10 @@
+https://drive.google.com/file/d/1f6PI5eJQU7hRiqxh8DeZvA-v2CjdDWMq/view
+
+(Note: Make sure sharing permission on this Drive file is set to "Anyone with the link - Viewer" before submitting so reviewers can open it.)
+
+Suggested 3-5 minute outline:
+1. Main user flow (create, format, rename, save, refresh persistence)
+2. File upload (drag-and-drop sample-notes.md, show converted headings/lists & .docx rejection)
+3. Sharing & RBAC (Asha shares/updates/revokes, Chitra view-only 403 enforcement, Ben editor + 409 conflict banner)
+4. Architecture tradeoffs & what was intentionally deprioritized
+5. AI-assisted workflow (what AI accelerated, what you changed/rejected, how you verified)

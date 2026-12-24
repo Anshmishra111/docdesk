@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DocDesk — Collaborative Document Editor</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="8" y1="13" x2="16" y2="13"></line>
+          <line x1="8" y1="17" x2="13" y2="17"></line>
+        </svg>
+      </div>
+      <span class="brand-name">DocDesk</span>
+      <span class="brand-badge">Workspace</span>
+    </div>
+
+    <div class="topbar-right">
+      <button type="button" id="menuToggle" class="icon-btn mobile-only" aria-label="Toggle documents sidebar">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <div class="account-switcher" title="Seeded demo account switcher (no password required)">
+        <span class="avatar" id="activeAvatar" aria-hidden="true">AR</span>
+        <div class="account-select-wrap">
+          <label for="userSelect" class="account-label">Demo user</label>
+          <select id="userSelect" aria-label="Switch demo user"></select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-actions">
+        <button type="button" id="newDocBtn" class="btn btn-primary btn-block">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          New document
+        </button>
+
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Import .txt or .md file">
+          <input type="file" id="fileInput" accept=".txt,.md" hidden>
+          <div class="dropzone-title">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            Import file or drag here
+          </div>
+          <div class="dropzone-hint">Supports .txt, .md (max 200 KB)</div>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="search" id="searchInput" placeholder="Search documents..." aria-label="Search documents">
+      </div>
+
+      <div class="sidebar-lists">
+        <section class="doc-group" aria-labelledby="mineHeading">
+          <div class="doc-group-header">
+            <h2 id="mineHeading">My documents</h2>
+            <span class="count-pill" id="mineCount">0</span>
+          </div>
+          <div id="mineList" class="doc-list"></div>
+        </section>
+
+        <section class="doc-group" aria-labelledby="sharedHeading">
+          <div class="doc-group-header">
+            <h2 id="sharedHeading">Shared with me</h2>
+            <span class="count-pill" id="sharedCount">0</span>
+          </div>
+          <div id="sharedList" class="doc-list"></div>
+        </section>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="muted">Demo auth: switch users above to test sharing &amp; permissions.</span>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <div id="emptyState" class="empty-state">
+        <div class="empty-card">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="8" y1="13" x2="16" y2="13"></line>
+              <line x1="8" y1="17" x2="13" y2="17"></line>
+            </svg>
+          </div>
+          <h1>Select or create a document</h1>
+          <p>Write with rich-text formatting, import <code>.md</code> or <code>.txt</code> files into editable drafts, and share with <strong>Can edit</strong> or <strong>View only</strong> access.</p>
+          <div class="empty-actions">
+            <button type="button" id="emptyNewBtn" class="btn btn-primary">Create blank document</button>
+            <button type="button" id="emptyImportBtn" class="btn btn-secondary">Import .txt or .md</button>
+          </div>
+        </div>
+      </div>
+
+      <section id="editorView" class="editor-view" hidden>
+        <div class="doc-header">
+          <div class="doc-title-block">
+            <input type="text" id="docTitle" class="doc-title-input" maxlength="120" placeholder="Untitled document" aria-label="Document title">
+            <div class="doc-meta">
+              <span id="roleBadge" class="role-pill">Owner</span>
+              <span id="saveState" class="save-state">Saved</span>
+              <span class="meta-dot" aria-hidden="true">·</span>
+              <span id="docMetaText" class="muted">v1</span>
+            </div>
+          </div>
+
+          <div class="doc-actions">
+            <button type="button" id="saveBtn" class="btn btn-primary" disabled>
+              Save
+              <kbd class="kbd">Ctrl+S</kbd>
+            </button>
+            <button type="button" id="shareBtn" class="btn btn-secondary">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              Share
+              <span id="shareCountBadge" class="share-count" hidden>0</span>
+            </button>
+            <div class="dropdown">
+              <button type="button" id="exportBtn" class="btn btn-secondary" aria-haspopup="menu" aria-expanded="false">
+                Export
+              </button>
+              <div id="exportMenu" class="dropdown-menu" role="menu" hidden>
+                <button type="button" id="exportMdBtn" role="menuitem">Download Markdown (.md)</button>
+                <button type="button" id="printBtn" role="menuitem">Print / Save as PDF</button>
+              </div>
+            </div>
+            <button type="button" id="deleteBtn" class="icon-btn danger-hover" title="Delete document" aria-label="Delete document" hidden>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="readonlyBanner" class="banner banner-info" hidden>
+          <span><strong>View only</strong> — You can read this document, but only the owner or editors can make changes.</span>
+        </div>
+
+        <div id="conflictBanner" class="banner banner-warn" hidden>
+          <span id="conflictText">This document was updated in another session.</span>
+          <div class="banner-actions">
+            <button type="button" id="reloadLatestBtn" class="btn btn-sm btn-secondary">Reload latest</button>
+            <button type="button" id="copyDraftBtn" class="btn btn-sm btn-primary">Save mine as copy</button>
+          </div>
+        </div>
+
+        <div id="toolbar" class="toolbar" role="toolbar" aria-label="Text formatting">
+          <div class="toolbar-group">
+            <button type="button" class="tool-btn" data-cmd="undo" title="Undo (Ctrl+Z)" aria-label="Undo">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 14 4 9 9 4"></polyline>
+                <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+              </svg>
+            </button>
+            <button type="button" class="tool-btn" data-cmd="redo" title="Redo (Ctrl+Y)" aria-label="Redo">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 14 20 9 15 4"></polyline>
+                <path d="M4 20v-7a4 4 0 0 1 4-4h12"></path>
+              </svg>
+            </button>
+          </div>
+
+          <span class="toolbar-divider" aria-hidden="true"></span>
+
+          <div class="toolbar-group">
+            <select id="blockFormat" class="tool-select" aria-label="Text style">
+              <option value="p">Normal text</option>
+              <option value="h1">Heading 1</option>
+              <option value="h2">Heading 2</option>
+              <option value="h3">Heading 3</option>
+              <option value="blockquote">Quote</option>
+            </select>
+          </div>
+
+          <span class="toolbar-divider" aria-hidden="true"></span>
+
+          <div class="toolbar-group">
+            <button type="button" class="tool-btn" data-cmd="bold" title="Bold (Ctrl+B)" aria-label="Bold"><strong>B</strong></button>
+            <button type="button" class="tool-btn" data-cmd="italic" title="Italic (Ctrl+I)" aria-label="Italic"><em>I</em></button>
+            <button type="button" class="tool-btn" data-cmd="underline" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button>
+            <button type="button" class="tool-btn" data-cmd="strikeThrough" title="Strikethrough" aria-label="Strikethrough"><s>S</s></button>
+          </div>
+
+          <span class="toolbar-divider" aria-hidden="true"></span>
+
+          <div class="toolbar-group">
+            <button type="button" class="tool-btn" data-cmd="insertUnorderedList" title="Bulleted list" aria-label="Bulleted list">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="9" y1="6" x2="20" y2="6"></line>
+                <line x1="9" y1="12" x2="20" y2="12"></line>
+                <line x1="9" y1="18" x2="20" y2="18"></line>
+                <circle cx="4" cy="6" r="1.2" fill="currentColor"></circle>
+                <circle cx="4" cy="12" r="1.2" fill="currentColor"></circle>
+                <circle cx="4" cy="18" r="1.2" fill="currentColor"></circle>
+              </svg>
+            </button>
+            <button type="button" class="tool-btn" data-cmd="insertOrderedList" title="Numbered list" aria-label="Numbered list">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="10" y1="6" x2="20" y2="6"></line>
+                <line x1="10" y1="12" x2="20" y2="12"></line>
+                <line x1="10" y1="18" x2="20" y2="18"></line>
+                <text x="2.5" y="8" font-size="7" fill="currentColor" stroke="none" font-family="system-ui">1</text>
+                <text x="2.5" y="14" font-size="7" fill="currentColor" stroke="none" font-family="system-ui">2</text>
+                <text x="2.5" y="20" font-size="7" fill="currentColor" stroke="none" font-family="system-ui">3</text>
+              </svg>
+            </button>
+            <button type="button" class="tool-btn" data-cmd="removeFormat" title="Clear inline formatting" aria-label="Clear formatting">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 7h10"></path>
+                <path d="M11 7l-3 10"></path>
+                <path d="M16 14l4 4"></path>
+                <path d="M20 14l-4 4"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="toolbar-spacer"></div>
+          <span id="wordCount" class="word-count">0 words</span>
+        </div>
+
+        <div class="canvas-scroll">
+          <article id="page" class="paper" contenteditable="true" spellcheck="true" aria-label="Document content" data-placeholder="Start writing your document..."></article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Share Modal -->
+  <div id="shareModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 id="shareModalTitle">Share document</h3>
+          <p id="shareDocName" class="modal-subtitle"></p>
+        </div>
+        <button type="button" class="icon-btn" data-close="shareModal" aria-label="Close share dialog">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="shareForm" class="share-form" hidden>
+          <select id="shareUserSelect" aria-label="Person to share with"></select>
+          <select id="shareRoleSelect" aria-label="Permission level">
+            <option value="editor">Can edit</option>
+            <option value="viewer">View only</option>
+          </select>
+          <button type="submit" class="btn btn-primary">Share</button>
+        </form>
+
+        <p id="shareReadonlyNote" class="muted small-note" hidden>
+          Only the document owner can invite or remove collaborators.
+        </p>
+
+        <div class="people-section">
+          <h4 class="people-heading">People with access</h4>
+          <div id="peopleList" class="people-list"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="shareModal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal-backdrop" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+      <div class="modal-header">
+        <h3 id="deleteModalTitle">Delete document?</h3>
+        <button type="button" class="icon-btn" data-close="deleteModal" aria-label="Close delete dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>This permanently deletes <strong id="deleteDocName"></strong> and revokes access for all collaborators.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="deleteModal">Cancel</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Delete permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unsaved Changes Modal -->
+  <div id="unsavedModal" class="modal-backdrop" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="unsavedModalTitle">
+      <div class="modal-header">
+        <h3 id="unsavedModalTitle">Unsaved changes</h3>
+      </div>
+      <div class="modal-body">
+        <p>You have unsaved edits in the current document. What would you like to do?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="unsavedCancelBtn" class="btn btn-secondary">Keep editing</button>
+        <button type="button" id="unsavedDiscardBtn" class="btn btn-danger-outline">Discard</button>
+        <button type="button" id="unsavedSaveBtn" class="btn btn-primary">Save &amp; continue</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
